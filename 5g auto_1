@@ -1,0 +1,69 @@
+import serial   #引用串口库
+import time   #引用时间库
+# 配置串口参数
+ser = serial.Serial(port='COM9',  # 根据实际情况修改端口号
+    baudrate=115200,  # 波特率，根据实际情况修改
+    timeout=1,  # 读超时时间，单位秒
+    parity=serial.PARITY_NONE,
+    stopbits=serial.STOPBITS_ONE,
+    bytesize=serial.EIGHTBITS)
+# 检查串口是否打开
+if ser.is_open:
+    print("串口已打开")
+else:
+    print("串口未打开，请检查")
+    exit()
+# 发送AT指令并读取回执
+try:
+    # 发送AT指令
+    ser.write(b'AT+GTUSBMODE=39\r\n')
+    # 等待设备响应
+    time.sleep(1)  # 根据设备响应速度调整等待时间
+    # 读取响应
+    response = ser.read_all().decode('utf-8').strip()
+    print(response)
+    time.sleep(1)
+    ser.write(b'AT+GTIPPASS=1\r\n')
+    time.sleep(1)
+    response = ser.read_all().decode('utf-8').strip()
+    print(response)
+    time.sleep(1)
+    ser.write(b'AT+CPIN?\r\n')
+    time.sleep(1)
+    response = ser.read_all().decode('utf-8').strip()
+    print(response)
+    time.sleep(1)
+    ser.write(b'AT+COPS?\r\n')
+    time.sleep(1)
+    response = ser.read_all().decode('utf-8').strip()
+    print(response)
+    time.sleep(1)
+    ser.write(b'AT+CGREG?\r\n')
+    time.sleep(1)
+    response = ser.read_all().decode('utf-8').strip()
+    print(response)
+    time.sleep(1)
+    ser.write(b'AT+CGDCONT?\r\n')
+    time.sleep(1)
+    response = ser.read_all().decode('utf-8').strip()
+    print(response)
+    time.sleep(1)
+    ser.write(b'AT+CGDCONT=1,"IP","CMNET"\r\n')
+    time.sleep(1)
+    response = ser.read_all().decode('utf-8').strip()
+    print(response)
+    time.sleep(1)
+    ser.write(b'AT+GTRNDIS=1,1\r\n')
+    time.sleep(3)
+    response = ser.read_all().decode('utf-8').strip()
+    print(response)
+    time.sleep(1)
+    ser.write(b'AT+GTRNDIS?\r\n')
+    time.sleep(1)
+    response = ser.read_all().decode('utf-8').strip()
+    print(response)
+    time.sleep(1)
+    ser.close()
+    print("串口已关闭")
+except serial.SerialException as e:
+    print("串口通信错误:"+str( e))
